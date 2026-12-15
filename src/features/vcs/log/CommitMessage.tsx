@@ -49,7 +49,12 @@ function RefGroup({ labels, className }: { labels: RefLabel[]; className: string
   return (
     <span className={className}>
       {labels.map((l) => (
-        <span key={`${l.kind}:${l.title}`} className={clsx(styles.ref, REF_KIND_CLASS[l.kind])} title={l.title}>
+        <span key={`${l.kind}:${l.title}`} className={styles.ref} title={l.title}>
+          <span className={styles.refIcons} aria-hidden="true">
+            {l.kinds.map((kind) => (
+              <span key={kind} className={clsx(styles.refIcon, REF_KIND_CLASS[kind])} />
+            ))}
+          </span>
           {l.text && <span className={styles.refText}>{l.text}</span>}
         </span>
       ))}
