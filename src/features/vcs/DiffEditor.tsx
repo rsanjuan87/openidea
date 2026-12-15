@@ -407,7 +407,7 @@ type Side = "a" | "b";
 type ViewUpdateFn = (u: { docChanged: boolean; selectionSet: boolean }) => void;
 
 /** Esc alone, not while composing text. */
-const plainEscape = (e: KeyboardEvent) =>
+export const plainEscape = (e: KeyboardEvent) =>
   e.key === "Escape" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey && !e.nativeEvent.isComposing;
 
 /** Whether `e` is one of the strokes bound to `actionId`. */
@@ -1391,9 +1391,9 @@ function TwoPaneDiff({
 
   // The editor area focuses the tab's host (`[data-editor-focus]`), e.g. after F7 opened the next
   // file: hand that focus on to the diff, so its keymap and Jump to Source apply right away.
-  useEffect(() => {
+  useLayoutEffect(() => {
     // The blocks of an all-in-one diff share one tab: none takes its focus.
-    const host = fit ? null : rootRef.current?.closest<HTMLElement>("[data-editor-focus]");
+    const host = fit || !shown ? null : rootRef.current?.closest<HTMLElement>("[data-editor-focus]");
     const views = viewsRef.current;
     if (!host || !views) return;
     const forward = () => (focusedSide.current === "a" && views.a ? views.a : views.b).focus();
@@ -1403,7 +1403,7 @@ function TwoPaneDiff({
     host.addEventListener("focus", onFocus);
     if (document.activeElement === host) forward();
     return () => host.removeEventListener("focus", onFocus);
-  }, [viewsGen, fit]);
+  }, [viewsGen, fit, shown]);
 
   useEffect(
     () => () => {
